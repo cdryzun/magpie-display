@@ -90,19 +90,34 @@ while [ $# -gt 0 ]; do
   esac
 done
 
+path_has_dir() {
+  case ":${PATH:-}:" in
+    *":$1:"*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
 resolve_install_dir() {
   if [ -n "$INSTALL_DIR" ]; then
     printf '%s\n' "${INSTALL_DIR%/}"
     return 0
   fi
 
-  if [ -d /usr/local/bin ] && [ -w /usr/local/bin ]; then
+  if [ -d /usr/local/bin ] && [ -w /usr/local/bin ] && path_has_dir /usr/local/bin; then
     printf '%s\n' "/usr/local/bin"
     return 0
   fi
 
   uid=$(id -u 2>/dev/null || printf '1000')
   if [ "$uid" = "0" ]; then
+    if path_has_dir /usr/local/bin && mkdir -p /usr/local/bin 2>/dev/null && [ -w /usr/local/bin ]; then
+      printf '%s\n' "/usr/local/bin"
+      return 0
+    fi
+    if [ -d /usr/bin ] && [ -w /usr/bin ] && path_has_dir /usr/bin; then
+      printf '%s\n' "/usr/bin"
+      return 0
+    fi
     if mkdir -p /usr/local/bin 2>/dev/null && [ -w /usr/local/bin ]; then
       printf '%s\n' "/usr/local/bin"
       return 0
