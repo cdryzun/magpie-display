@@ -1,0 +1,45 @@
+[Unit]
+Description=Magpie ESP8266 Display LAN and Serial Adapter
+Documentation=https://github.com/cdryzun/magpie-display
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=magpie
+Group=magpie
+ExecStart=/usr/local/bin/magpie-adapter \
+  --url http://127.0.0.1:3425 \
+  --api-key-file /etc/magpie/api-key \
+  --listen :3470 \
+  --display-token-file /etc/magpie/display-token \
+  --interval 3s
+Restart=on-failure
+RestartSec=5s
+
+# Hardening (set PrivateDevices=no and SupplementaryGroups=dialout when using --port /dev/ttyUSB0)
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectProc=invisible
+ProcSubset=pid
+ReadOnlyPaths=/etc/magpie
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

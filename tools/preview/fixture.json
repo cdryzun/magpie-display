@@ -1,0 +1,47 @@
+{
+  "snapshot": {
+    "v": 3,
+    "seq": 42,
+    "age": 2,
+    "ok": true,
+    "calls": 6420,
+    "errors": 18,
+    "input": 54210800,
+    "output": 4815200,
+    "cache": 628400100,
+    "reason": 1120400,
+    "ttft": 8450,
+    "quota": "142.50 CREDITS left",
+    "scope": "api-pool/Credits",
+    "cost_usd_micros": 128450000,
+    "retries": 74,
+    "sessions": 48,
+    "unpriced": 32,
+    "speed_tenths": 685,
+    "timed": 3590
+  },
+  "details": {
+    "agents": [
+      {"name": "Claude Code", "value": "2840 calls"},
+      {"name": "Codex", "value": "1620 calls"},
+      {"name": "OpenCode", "value": "890 calls"},
+      {"name": "Gemini CLI", "value": "540 calls"},
+      {"name": "Pi", "value": "320 calls"},
+      {"name": "Other", "value": "210 calls"}
+    ],
+    "providers": [
+      {"name": "openai / 5 hours", "value": "Used 28.5% / Left 71.5%"},
+      {"name": "openai / Weekly", "value": "Used 44.0% / Left 56.0%"},
+      {"name": "gemini / Flash-Trial", "value": "Used 100.0% / Left 0.0%"},
+      {"name": "anthropic / 5 hours", "value": "Used 62.4% / Left 37.6%"},
+      {"name": "anthropic / Weekly", "value": "Used 92.5% / Left 7.5%"},
+      {"name": "deepseek / API", "value": "24.80 USD left"},
+      {"name": "openrouter / Pool", "value": "0.35 USD left"},
+      {"name": "coding-plan / 5 hours", "value": "Used 15.0% / Left 85.0%"},
+      {"name": "coding-plan / Monthly", "value": "Used 50.0% / Left 50.0%"},
+      {"name": "api-credits / Main", "value": "142.50 CREDITS left"},
+      {"name": "api-credits / Trial", "value": "0.00 CREDITS left"},
+      {"name": "local-gateway / Tier", "value": "Unlimited"}
+    ]
+  }
+}

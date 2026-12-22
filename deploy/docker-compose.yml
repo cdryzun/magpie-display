@@ -1,0 +1,41 @@
+# Example Docker Compose deployment for magpie-adapter.
+#
+# Prepare mode-0600 secret files readable by distroless nonroot (UID 65532):
+#   sudo install -d -m 750 /etc/magpie
+#   sudo install -m 600 -o 65532 -g 65532 /path/to/api-key /etc/magpie/api-key
+#   sudo install -m 600 -o 65532 -g 65532 /path/to/display-token /etc/magpie/display-token
+
+services:
+  magpie-adapter:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: magpie-adapter:local
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "3470:3470"
+    volumes:
+      - type: bind
+        source: ${MAGPIE_API_KEY_FILE:-/etc/magpie/api-key}
+        target: /etc/magpie/api-key
+        read_only: true
+      - type: bind
+        source: ${MAGPIE_DISPLAY_TOKEN_FILE:-/etc/magpie/display-token}
+        target: /etc/magpie/display-token
+        read_only: true
+    command:
+      - "--url"
+      - "${MAGPIE_UPSTREAM_URL:-https://magpie.example.com}"
+      - "--api-key-file"
+      - "/etc/magpie/api-key"
+      - "--listen"
+      - ":3470"
+      - "--display-token-file"
+      - "/etc/magpie/display-token"
+      - "--interval"
+      - "${MAGPIE_INTERVAL:-3s}"

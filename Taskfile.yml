@@ -1,0 +1,134 @@
+version: '3'
+
+vars:
+  PIO:
+    sh: command -v pio >/dev/null 2>&1 && command -v pio || printf '%s/.platformio/penv/bin/pio' "$HOME"
+  BAUD: 115200
+  UPLOAD_SPEED: 460800
+  PORT: '{{.PORT | default ""}}'
+
+tasks:
+  default:
+    desc: List available tasks
+    cmds:
+      - task --list
+
+  build:
+    desc: Build ESP8266 NodeMCU v2 firmware via PlatformIO
+    cmds:
+      - '"{{.PIO}}" run'
+
+  adapter:build:
+    desc: Build magpie-adapter binary with dev version metadata
+    dir: adapter
+    cmds:
+      - mkdir -p ../build
+      - go build -trimpath -ldflags="-s -w -X main.version=dev" -o ../build/magpie-adapter ./cmd/magpie-adapter
+
+  upload:
+    desc: Upload firmware to USB serial device (pass PORT=/dev/ttyUSB0 or auto-detect)
+    env:
+      PLATFORMIO_UPLOAD_SPEED: '{{.UPLOAD_SPEED}}'
+    cmds:
+      - |
+        port='{{.PORT}}'
+        if [ -z "$port" ]; then
+          found=$(python3 tools/provisioning/device_config.py --list-ports 2>/dev/null || true)
+          count=$(printf '%s\n' "$found" | grep -c '^/dev/' || true)
+          if [ "$count" -eq 1 ]; then
+            port=$(printf '%s\n' "$found" | grep '^/dev/')
+          elif [ "$count" -gt 1 ]; then
+            printf 'error: multiple serial ports detected:\n%s\nSpecify PORT=<device>, e.g. task upload PORT=/dev/ttyUSB0\n' "$found" >&2
+            exit 1
+          else
+            printf 'error: no USB serial port detected. Pass PORT=<device>, e.g. task upload PORT=/dev/ttyUSB0\n' >&2
+            exit 1
+          fi
+        fi
+        "{{.PIO}}" run --target upload --upload-port "$port"
+
+  monitor:
+    desc: Open 115200-baud serial monitor
+    cmds:
+      - |
+        if [ -n '{{.PORT}}' ]; then
+          "{{.PIO}}" device monitor -b {{.BAUD}} --port '{{.PORT}}'
+        else
+          "{{.PIO}}" device monitor -b {{.BAUD}}
+        fi
+
+  ports:
+    desc: List detected serial ports
+    cmds:
+      - '"{{.PIO}}" device list'
+
+  fontgen:
+    desc: Regenerate CJK subset glyph header from Noto Sans SC Medium
+    cmds:
+      - python3 tools/fontgen/generate.py
+
+  test:adapter:
+    desc: Run Go adapter race tests and go vet
+    dir: adapter
+    cmds:
+      - go test -race -cover ./...
+      - go vet ./...
+
+  test:firmware:
+    desc: Run host-native C++17 firmware tests with ASan/UBSan
+    cmds:
+      - |
+        if [ ! -d .pio/libdeps/nodemcuv2/ArduinoJson ]; then
+          "{{.PIO}}" pkg install
+        fi
+      - sh firmware/test/run_native.sh
+
+  test:
+    desc: Run all Go adapter and firmware native unit tests
+    cmds:
+      - task: test:adapter
+      - task: test:firmware
+
+  preview:build:
+    desc: Build host framebuffer preview renderer
+    cmds:
+      - |
+        if [ ! -d .pio/libdeps/nodemcuv2/TFT_eSPI ] || [ ! -d .pio/libdeps/nodemcuv2/ArduinoJson ]; then
+          "{{.PIO}}" pkg install
+        fi
+      - mkdir -p .pio/preview
+      - |
+        c++ -std=c++17 -O2 -Wall -Wextra -Werror -pedantic \
+          -I tools/preview \
+          -I firmware/include \
+          -I .pio/libdeps/nodemcuv2/ArduinoJson/src \
+          -DARDUINO=10819 \
+          -DARDUINOJSON_USE_LONG_LONG=1 \
+          tools/preview/render.cpp -o .pio/preview/render
+
+  preview:
+    desc: Render deterministic fixture scenario frames and contact sheet PNG
+    deps: [preview:build]
+    cmds:
+      - ./.pio/preview/render .pio/preview --fixture tools/preview/fixture.json
+      - python3 tools/preview/to_png.py .pio/preview
+      - 'printf "preview ready: .pio/preview/sheet.png\n"'
+
+  preview:live:
+    desc: Poll remote adapter over SSH (requires MAGPIE_SSH) and render 5-page live sheet
+    deps: [preview:build]
+    cmds:
+      - sh tools/preview/live.sh .pio/preview/live
+
+  check:
+    desc: Run structural repository hygiene checks
+    cmds:
+      - sh tools/scripts/check_repo.sh
+
+  verify:
+    desc: Run structural checks, firmware build, unit tests, and software preview
+    cmds:
+      - task: check
+      - task: build
+      - task: test
+      - task: preview

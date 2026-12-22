@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repo-guard:
+    name: Structural Repo Guard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run repository hygiene checks
+        run: sh tools/scripts/check_repo.sh
+
+  adapter:
+    name: Go Adapter Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.25.x"
+          cache-dependency-path: adapter/go.mod
+
+      - name: Run race-enabled unit tests with coverage
+        working-directory: adapter
+        run: go test -race -cover ./...
+
+      - name: Run go vet
+        working-directory: adapter
+        run: go vet ./...
+
+  firmware-and-preview:
+    name: ESP8266 Firmware, Native Tests & Software Preview
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PlatformIO and Pillow
+        run: python3 -m pip install --upgrade pip platformio==6.1.19 Pillow
+
+      - name: Cache PlatformIO packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio
+            .pio/libdeps
+          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
+          restore-keys: |
+            pio-${{ runner.os }}-
+
+      - name: Build ESP8266 NodeMCU v2 firmware
+        run: pio run
+
+      - name: Run native firmware unit tests (ASan/UBSan)
+        run: sh firmware/test/run_native.sh
+
+      - name: Build and render host software preview
+        run: |
+          mkdir -p .pio/preview
+          c++ -std=c++17 -O2 -Wall -Wextra -Werror -pedantic \
+            -I tools/preview \
+            -I firmware/include \
+            -I .pio/libdeps/nodemcuv2/ArduinoJson/src \
+            -DARDUINO=10819 \
+            -DARDUINOJSON_USE_LONG_LONG=1 \
+            tools/preview/render.cpp -o .pio/preview/render
+          ./.pio/preview/render .pio/preview --fixture tools/preview/fixture.json
+          python3 tools/preview/to_png.py .pio/preview
+          test -s .pio/preview/sheet.png
+
+      - name: Upload preview contact sheet
+        uses: actions/upload-artifact@v4
+        with:
+          name: sheet.png
+          path: .pio/preview/sheet.png
+          if-no-files-found: error

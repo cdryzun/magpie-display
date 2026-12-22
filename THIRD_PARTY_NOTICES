@@ -1,0 +1,126 @@
+THIRD-PARTY SOFTWARE AND FONT NOTICES
+=====================================
+
+magpie-display is licensed under the MIT + NO CLAUDE License (MITNC-1.0); see
+LICENSE for the project license terms.
+
+This repository configures, links against, or derives assets from the following
+third-party open-source components.
+
+
+1. TFT_eSPI
+-----------
+Upstream: https://github.com/Bodmer/TFT_eSPI
+Version:  ^2.5.0 (declared in platformio.ini; host preview shim in tools/preview/)
+License:  FreeBSD License (BSD-2-Clause), BSD License, and MIT License
+
+Original TFT_eSPI code:
+  Copyright (c) 2022 Bodmer (https://github.com/Bodmer)
+  All rights reserved.
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions are met:
+
+  1. Redistributions of source code must retain the above copyright notice, this
+     list of conditions and the following disclaimer.
+  2. Redistributions in binary form must reproduce the above copyright notice,
+     this list of conditions and the following disclaimer in the documentation
+     and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+  AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+  IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE
+  FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+  DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+  SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+  CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+  OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Portions derived from Adafruit_GFX (BSD License):
+  Copyright (c) 2012 Adafruit Industries. All rights reserved.
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions are met:
+  - Redistributions of source code must retain the above copyright notice,
+    this list of conditions and the following disclaimer.
+  - Redistributions in binary form must reproduce the above copyright notice,
+    this list of conditions and the following disclaimer in the documentation
+    and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+  AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+  IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+  ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+  LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+  CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+  SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+  INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+  CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+  ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+  POSSIBILITY OF SUCH DAMAGE.
+
+Portions derived from Adafruit_ILI9341 (MIT License):
+  Written by Limor Fried/Ladyada for Adafruit Industries.
+  MIT license, all text above must be included in any redistribution.
+
+
+2. ArduinoJson
+--------------
+Upstream: https://github.com/bblanchon/ArduinoJson
+Version:  ^6.20.0 (declared in platformio.ini)
+License:  MIT License
+
+  Copyright (c) 2014-2023, Benoit BLANCHON
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+
+3. ESP8266 Arduino Core
+-----------------------
+Upstream: https://github.com/esp8266/Arduino
+Platform: espressif8266@4.2.1 (declared in platformio.ini)
+License:  GNU Lesser General Public License v2.1 (LGPL-2.1-or-later)
+
+  Copyright (c) 2014-2023 Ivan Grokhotkov and the ESP8266 Arduino Core
+  contributors.
+
+  The ESP8266 firmware targets the ESP8266 Arduino Core via PlatformIO. The
+  ESP8266 Arduino Core libraries are free software licensed under the GNU Lesser
+  General Public License version 2.1 (or, at your option, any later version), as
+  published by the Free Software Foundation. Complete source code and license
+  terms for the core libraries are available at:
+  https://github.com/esp8266/Arduino/blob/master/LICENSE
+
+
+4. Noto Sans SC (Noto Sans CJK)
+-------------------------------
+Upstream: https://github.com/notofonts/noto-cjk
+Asset:    Sans/SubsetOTF/SC/NotoSansSC-Medium.otf
+Usage:    tools/fontgen/generate.py rasterizes a subset of 16x16 and 24x24
+          4-bit grayscale CJK bitmap glyphs into firmware/include/magpie/glyphs.h.
+License:  SIL Open Font License, Version 1.1 (SIL OFL-1.1)
+
+  Copyright 2014-2024 Google LLC. All Rights Reserved.
+  (With Reserved Font Name "Noto". Derived from Source Han Sans, Copyright
+  2014-2024 Adobe, http://www.adobe.com/.)
+
+  This Font Software is licensed under the SIL Open Font License, Version 1.1.
+  This license is available with a FAQ at: https://openfontlicense.org

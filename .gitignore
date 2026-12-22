@@ -1,0 +1,9 @@
+.pio/
+.vscode/
+.DS_Store
+*.pyc
+__pycache__/
+coverage.out
+dist/
+build/
+.cache/
