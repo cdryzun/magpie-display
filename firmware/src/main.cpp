@@ -355,6 +355,18 @@ void setup() {
 
   panel.begin();
   panel.setRotation(0);
+  {
+    setup_t tftSetup;
+    panel.getSetup(tftSetup);
+    Serial.printf("[Display] driver=0x%04X %dx%d dc=%d rst=%d cs=%d bl=%d\n",
+                  static_cast<unsigned>(tftSetup.tft_driver),
+                  static_cast<int>(tftSetup.tft_width),
+                  static_cast<int>(tftSetup.tft_height),
+                  static_cast<int>(tftSetup.pin_tft_dc),
+                  static_cast<int>(tftSetup.pin_tft_rst),
+                  static_cast<int>(tftSetup.pin_tft_cs),
+                  static_cast<int>(tftSetup.pin_tft_led));
+  }
   pinMode(TFT_BL, OUTPUT);
   analogWrite(TFT_BL, 180);
   display.begin();

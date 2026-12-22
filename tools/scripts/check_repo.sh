@@ -96,5 +96,11 @@ if [ "$failures" -ne 0 ]; then
   exit 1
 fi
 
+# 4. Ensure platformio.ini passes -Ifirmware/include globally so TFT_eSPI.cpp consumes tft_setup.h.
+if ! grep -Eq '^[[:space:]]*-Ifirmware/include([[:space:]]|$)' platformio.ini; then
+  printf 'check_repo: FAIL platformio.ini must pass -Ifirmware/include in build_flags for TFT_eSPI.cpp\n' >&2
+  exit 1
+fi
+
 printf 'check_repo: OK (LICENSE MITNC-1.0, 0 forbidden strings, %d .sh, %d .py verified)\n' \
   "$sh_checked" "$py_checked"
